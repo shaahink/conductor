@@ -41,8 +41,8 @@ companion site: a field guide to agentic engineering. Ten concepts the market is
 orchestration, context engineering, token economics, evals and gates, independent verification —
 each explained in plain language, then shown working in Conductor's real runs, with what it cost.
 Every figure on it is recomputed from the run store rather than typed in, the failed runs are
-published beside the good ones, and the site was itself built by Conductor driving its repository
-unattended.
+published beside the good ones, and the site was itself built by Conductor driving its own
+repository.
 
 ## Try it
 
@@ -123,8 +123,8 @@ Conductor**. `conductor init` writes gates with no shell pinned, so a scaffolded
 written.
 
 Two safety rails *are* Windows-only: graceful stop on window close, and pid-identity checks that stop
-Conductor killing a recycled pid. They are what makes a run survive unattended on a desktop that
-might get closed; without them the kill is best-effort and everything else works. This repo's own
+Conductor killing a recycled pid. They are what makes a run survive on a desktop that might get
+closed; without them the kill is best-effort and everything else works. This repo's own
 contributor tooling (the ratchet gate, the rehearsal) is also PowerShell, which is why CI runs its
 full battery on `windows-latest` and a compile + Go-test check on Ubuntu.
 
@@ -346,14 +346,14 @@ board, pushed as a Telegram document and stating its own staleness at the top.
 Contributors: [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/dev/`](docs/dev/). Closed eras and their
 gate transcripts: [`docs/history/`](docs/history/).
 
-> Conductor drives itself. No era is in flight right now: the last to close was **Divan** — the
-> inbox, the courier and the record that gets out — shipped as `v0.5.0` on 2026-08-26 together with
-> **karvansara-edge**, which had been merged to `master` untagged since 2026-08-19. Their trackers
-> are [`DIVAN-TRACKER.md`](docs/history/archive/trackers/DIVAN-TRACKER.md),
-> [`KARVANSARA-EDGE-TRACKER.md`](docs/history/archive/trackers/KARVANSARA-EDGE-TRACKER.md) and
-> [`KARVANSARA-CORE-TRACKER.md`](docs/history/archive/trackers/KARVANSARA-CORE-TRACKER.md) — the
-> same checkpoint-table format described in [`docs/tracker.md`](docs/tracker.md), being used on this
-> repo by the tool in this repo. Each closed era's tracker is kept beside its gate transcripts in
+> Conductor drives itself. No era is in flight right now: the last to close were **Charkh** — the
+> era close itself turned into verbs that measure, perform and refuse by name — and **Peyk** — the
+> courier standing on its own — shipped together as `v0.6.0` on 2026-09-18. Their trackers are
+> [`plans/charkh/TRACKER.md`](plans/charkh/TRACKER.md),
+> [`plans/peyk/COURIER-TRACKER.md`](plans/peyk/COURIER-TRACKER.md) and
+> [`plans/peyk/WATCH-TRACKER.md`](plans/peyk/WATCH-TRACKER.md) — the same checkpoint-table format
+> described in [`docs/tracker.md`](docs/tracker.md), being used on this repo by the tool in this
+> repo. Each earlier era's tracker is kept beside its gate transcripts in
 > [`docs/history/archive/trackers/`](docs/history/archive/trackers/); every one of them is the
 > `tracker` path some [`plans/`](plans/) plan file pointed at while its era was in flight.
 

@@ -44,7 +44,7 @@ Two safety rails are Windows-only, and they are the reason this repo's CI runs i
 - **Pid-identity checks and Job Object process trees.** These stop Conductor killing a recycled pid
   and guarantee a hung agent dies as a tree. Elsewhere the kill is best-effort.
 
-Neither is required for a run to complete. They are what makes a run survive *unattended* on a
+Neither is required for a run to complete. They are what makes a run survive on a
 desktop that might get closed, and their absence degrades gracefully.
 
 ## What is proven, and what isn't
