@@ -253,7 +253,7 @@ func (m Model) workflowChoices() []string {
 	if m.plan.doc != nil && len(m.plan.doc.Workflows) > 0 {
 		return m.plan.doc.Workflows
 	}
-	return []string{"deliver-verify", "big-dev-then-big-audit", "docs-only", "spike"}
+	return []string{"deliver-gated", "deliver-verify", "big-dev-then-big-audit", "docs-only", "spike"}
 }
 
 func planVersionOf(r *api.PlanMutationResultDto) int {

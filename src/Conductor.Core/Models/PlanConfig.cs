@@ -130,11 +130,11 @@ public sealed partial class PlanConfig
     // silence audible: the key now resolves to nothing, so `plan set` refuses it and `doctor` names
     // it as inert instead of the plan claiming a feature it never had.
     /// <summary>Plan-level workflow definitions keyed by name. When a stage or the plan references
-    /// a workflow name not in this dictionary, the built-in definitions (deliver-verify, etc.) are used
+    /// a workflow name not in this dictionary, the built-in definitions (deliver-gated, etc.) are used
     /// as fallbacks (M3.1).</summary>
     public Dictionary<string, WorkflowDefinition>? Workflows { get; set; }
     /// <summary>The default workflow name used for stages that don't specify one. Falls back to
-    /// "deliver-verify" when unset (M3.1).</summary>
+    /// the built-in "deliver-gated" when unset (M3.1; the default was "deliver-verify" until 2026-12-06).</summary>
     public string? DefaultWorkflow { get; set; }
 
     /// <summary>P0: the declarative pipeline rules block (<see cref="PipelineRules"/>, owned by

@@ -93,7 +93,7 @@ public class B10_4BatteryCollapseTests
             var prompt = builder.Deliver(plan.Stages[0], 1, 1, 2);
 
             Assert.DoesNotContain("battery collapse", prompt, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("Run the gate battery", prompt, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Run the narrowest tests", prompt, StringComparison.OrdinalIgnoreCase);
         }
         finally { TestTemp.DeleteTree(dir); }
     }

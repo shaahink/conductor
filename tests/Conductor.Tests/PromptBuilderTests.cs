@@ -73,9 +73,9 @@ public class PromptBuilderTests
         var plan = Plan();
         plan.PlanDoc = ""; // a minimal plan with no separate design doc
         var p = new PromptBuilder(plan).Deliver(Stage, 1, 1, 1);
-        // The ritual must not render the broken "exactly as `` prescribes".
-        Assert.DoesNotContain("as `` prescribes", p);
-        Assert.Contains("exactly as `LOOM-START.md` prescribes", p);
+        // The step must not render the broken "section in ``".
+        Assert.DoesNotContain("``", p);
+        Assert.Contains("your stage section in `LOOM-START.md`", p);
     }
 
     [Fact]

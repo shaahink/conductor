@@ -14,9 +14,39 @@ public sealed class WorkflowEngineTests
         var plan = new PlanConfig();
         var stage = new StageConfig { Id = "test" };
         var wf = _engine.Resolve(plan, stage, new DefaultQaPolicy());
+        Assert.Equal("deliver-gated", wf.Name);
+        Assert.Equal(WorkflowEngine.DefaultWorkflowName, wf.Name);
+        Assert.Equal(2, wf.Steps.Count);
+        Assert.True(wf.Repeat);
+    }
+
+    /// <summary>Harness audit 2026-12-06 (F4): the default no longer queues a Verify session after a
+    /// green delivery. Deliver, then a fix only when the deterministic gates are red.</summary>
+    [Fact]
+    public void DeliverGated_FixesOnlyWhenGatesAreRed()
+    {
+        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test" }, new DefaultQaPolicy());
+        Assert.DoesNotContain(wf.Steps, s => s.Kind == SessionKind.Verify);
+
+        var green = new WorkflowRuntimeVars { GatesGreen = true, HasCommits = true, NewlyDoneCount = 1 };
+        var step = _engine.GetNextStep(wf, 0, green);
+        Assert.NotNull(step);
+        Assert.Equal(SessionKind.Deliver, step.Kind); // fix skipped, loops back to deliver
+
+        var red = new WorkflowRuntimeVars { GatesGreen = false, HasCommits = true };
+        step = _engine.GetNextStep(wf, 0, red);
+        Assert.NotNull(step);
+        Assert.Equal(SessionKind.Fix, step.Kind);
+        Assert.Equal("fix-if-red", step.Id);
+    }
+
+    [Fact]
+    public void DeliverVerify_StaysSelectableByName()
+    {
+        var wf = _engine.Resolve(new PlanConfig { DefaultWorkflow = "deliver-verify" }, new StageConfig { Id = "test" }, new DefaultQaPolicy());
         Assert.Equal("deliver-verify", wf.Name);
         Assert.Equal(3, wf.Steps.Count);
-        Assert.True(wf.Repeat);
+        Assert.Contains(wf.Steps, s => s.Kind == SessionKind.Verify);
     }
 
     [Fact]
@@ -43,7 +73,7 @@ public sealed class WorkflowEngineTests
     [Fact]
     public void DeliverVerify_StepsThroughCycle()
     {
-        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test" }, new DefaultQaPolicy());
+        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test", Workflow = "deliver-verify" }, new DefaultQaPolicy());
 
         // Step -1 → step 0 (deliver)
         var step = _engine.GetNextStep(wf, -1, new WorkflowRuntimeVars());
@@ -69,7 +99,7 @@ public sealed class WorkflowEngineTests
     [Fact]
     public void DeliverVerify_FailedVerify_QueuesFix()
     {
-        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test" }, new DefaultQaPolicy());
+        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test", Workflow = "deliver-verify" }, new DefaultQaPolicy());
 
         // After verify FAILED → step 2 (fix) should run
         var afterFailedVerify = new WorkflowRuntimeVars { VerifierPassed = false, VerifierScore = 45 };
@@ -152,7 +182,7 @@ public sealed class WorkflowEngineTests
         // both sites now share — this test drives it exactly the way SessionRunner (session 1's
         // kind) then VerdictEngine (advancing after session 1) do, and asserts the second call
         // sees the first call's step, not a stale index.
-        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test" }, new DefaultQaPolicy());
+        var wf = _engine.Resolve(new PlanConfig(), new StageConfig { Id = "test", Workflow = "deliver-verify" }, new DefaultQaPolicy());
         var indices = new Dictionary<string, int>(StringComparer.Ordinal);
 
         // SessionRunner.ResolveSessionKind's fallback: stage's first session, no prior state.

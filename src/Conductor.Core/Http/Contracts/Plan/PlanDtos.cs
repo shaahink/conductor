@@ -13,7 +13,7 @@ public sealed record PlanDto(
 {
     public static PlanDto FromPlan(PlanConfig p)
     {
-        var workflows = new List<string> { "deliver-verify", "big-dev-then-big-audit", "docs-only", "spike" };
+        var workflows = new List<string> { "deliver-gated", "deliver-verify", "big-dev-then-big-audit", "docs-only", "spike" };
         if (p.Workflows is { Count: > 0 })
             foreach (var name in p.Workflows.Keys)
                 if (!workflows.Contains(name, StringComparer.Ordinal)) workflows.Add(name);

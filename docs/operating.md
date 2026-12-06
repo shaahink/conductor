@@ -151,7 +151,7 @@ They answer after a run has ended, and from any directory.
 | `github sarif [--backfill <selector>] [--repo owner/name] [--out FILE] [--sha SHA] [--gitref REF] [--dry-run]` | Every open tracked bug that names a file and a line, uploaded to GitHub **code scanning** as one SARIF run — so a defect the run already knows about shows up where a reviewer is looking. Free on a public repo; a **private** repo needs GitHub Advanced Security, and without it the upload is refused **by name**, quoting the repository it read, rather than failing blind. `--out` writes the SARIF and uploads nothing. |
 
 ### Infra
-`bg start\|status\|logs\|stop` (long-running commands, so they don't look like a stall) ·
+`bg start\|status\|logs\|wait\|stop` (long-running commands, so they don't look like a stall; `wait` blocks inside one call until the child exits) ·
 `mcp-serve` (the MCP task server the engine wires into each session) ·
 `mcp-observe` (the read-only MCP surface: history, status and money as resources, no tools — ADR-0007) ·
 `completion <shell>` ·

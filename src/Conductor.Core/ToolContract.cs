@@ -30,10 +30,12 @@ public static class ToolContract
             you are killed, everything not in the ledger dies with you: one session found the correct fix, was
             killed before saying so, and the next two chased theories it had disproved.
 
-            **Long-running commands — `conductor bg start|status|logs|stop`  (MCP: `bg_start`/`bg_status`/`bg_logs`/`bg_stop`)**
+            **Long-running commands — `conductor bg start|status|logs|wait|stop`  (MCP: `bg_start`/`bg_status`/`bg_logs`/`bg_stop`)**
             ANYTHING over ~3 minutes (builds, full test suites, servers) MUST run through `conductor bg`:
-                conductor bg start --name tests -- {{ExampleLongCommand(plan)}}
-                conductor bg status · conductor bg logs --name tests · conductor bg stop
+                conductor bg start --purpose tests -- {{ExampleLongCommand(plan)}}
+                conductor bg status · conductor bg logs tests · conductor bg stop <pid>
+            `conductor bg wait tests` blocks until it exits or 9 minutes pass (give the shell tool a 10-minute
+            timeout); on "still running", call it again. Never end your turn to wait.
             A live background child is proof of life to the stall detector; block the foreground instead and
             you look dead — a session was killed at 15 minutes of silence doing perfectly good work.
 
@@ -58,7 +60,7 @@ public static class ToolContract
             a session that delivered for 56 minutes without it left the owner watching a wall of TODO — and
             claim BEFORE the handoff, or you run out of room having delivered nothing that counts. If the MCP
             tools arrive DEFERRED, `ToolSearch` for `task_update`, or use the CLI. You CLAIM; Conductor confirms
-            once its gates and the Verifier agree. `{{plan.Tracker}}` is a GENERATED VIEW of the database — its
+            once its checks agree. `{{plan.Tracker}}` is a GENERATED VIEW of the database — its
             rows are overwritten, so the part that IS yours is the **handoff block**, for the next session.
 
             **Correcting the board — `conductor task --todo|--blocked|--skipped <id>` and `--amend <id> --note "<text>"`**
@@ -79,11 +81,9 @@ public static class ToolContract
             **Ask the database — MCP `run_query`, `ledger_list`, `bug_list`, `session_detail`.** Prior sessions,
             gates, costs, bugs and what earlier agents learned are queryable. Query before you guess.
 
-            **Keep your own context small — delegate the wide reads.** Cost is (turns) x (context) and
-            context only grows, so early bytes are paid for on every turn after. A directory sweep, a
-            "where is this referenced", or a survey of files you will not edit belongs in a SUBAGENT:
-            keep its conclusion, not the file dumps. Read the SECTION your work names, not the whole
-            document, and never re-read what is already in context.
+            **Keep your own context small.** Cost is (turns) x (context), and context only grows. Read the
+            SECTION your work names, never re-read what is in context. A SUBAGENT pays for a wide survey of
+            files you will not edit (keep its conclusion), not for a few reads or checking your own work.
 
             **Evidence or it did not happen.** A checkpoint claimed DONE without a fresh artifact path (a file,
             a gate log, a sha) is rejected by verification. Never weaken a gate, a golden file or a test to get

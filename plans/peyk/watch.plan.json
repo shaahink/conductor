@@ -35,7 +35,29 @@
       "{claudeSessionId}"
     ],
     "output": "stream-json",
-    "model": "claude-opus-5"
+    "model": "claude-opus-5",
+    "permissions": {
+      "deny": [
+        "Bash(conductor run:*)",
+        "Bash(conductor pause:*)",
+        "Bash(conductor resume:*)",
+        "Bash(conductor abort:*)",
+        "Bash(conductor approve:*)",
+        "Bash(conductor plan set:*)",
+        "Bash(conductor plan reload:*)",
+        "Bash(conductor goto:*)",
+        "Bash(conductor skip:*)",
+        "Bash(conductor retry-stage:*)",
+        "Bash(conductor rollback:*)",
+        "Bash(conductor kill:*)",
+        "Bash(conductor inject:*)",
+        "Bash(conductor courier:*)",
+        "Bash(gh issue create:*)",
+        "Bash(gh issue edit:*)",
+        "Bash(gh issue close:*)",
+        "Bash(gh issue delete:*)"
+      ]
+    }
   },
   "advisor": {
     "enabled": true,

@@ -7,7 +7,7 @@ namespace Conductor.Planning;
 public interface IWorkflowResolver
 {
     /// <summary>Resolve the effective workflow by name: the stage-level name wins, then the plan
-    /// default, then the built-in "deliver-verify". <paramref name="customWorkflows"/> are the
+    /// default, then the built-in "deliver-gated". <paramref name="customWorkflows"/> are the
     /// plan-author-defined definitions consulted when the name is not a built-in.</summary>
     WorkflowDefinition Resolve(string? stageWorkflow, string? defaultWorkflow,
         IReadOnlyDictionary<string, WorkflowDefinition>? customWorkflows);

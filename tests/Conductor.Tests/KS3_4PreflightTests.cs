@@ -1571,14 +1571,18 @@ public sealed class KS3_4PreflightTests : IDisposable
     }
 
     /// <summary>Round 6's blocking finding (3): a persisted <c>workflowStepIndices</c> mid-chain —
-    /// the default deliver-verify's recorded step 1 — resolves the next session to a VERIFY, through
+    /// deliver-verify's recorded step 1 — resolves the next session to a VERIFY, through
     /// the same <c>ResolveStartKind</c> the runner consults (a recorded index is consumed without
     /// advancing). Decision, drill, and the real store-backed dispatch, all one answer.</summary>
     [Fact]
     [Trait("Category", "Integration")]
     public async Task AMidChainWorkflowIndexAgreesWithTheLiveLoopThroughARealDispatch()
     {
-        var plan = CleanPlan(p => p.Limits.AuthPreflight = false);
+        var plan = CleanPlan(p =>
+        {
+            p.Limits.AuthPreflight = false;
+            p.DefaultWorkflow = "deliver-verify"; // step 1 is its Verify; no longer the fallback
+        });
         SaveState(plan, s =>
         {
             s.RunId = "r6wfmid";
@@ -1633,7 +1637,10 @@ public sealed class KS3_4PreflightTests : IDisposable
     public void AStageEntryDropsTheRecordedWorkflowIndexBeforeTheKindResolves()
     {
         var plan = CleanPlan(p =>
-            p.Stages.Add(new StageConfig { Id = "S2", Title = "the next one", Sessions = 1 }));
+        {
+            p.DefaultWorkflow = "deliver-verify"; // step 1 is its Verify; no longer the fallback
+            p.Stages.Add(new StageConfig { Id = "S2", Title = "the next one", Sessions = 1 });
+        });
         WriteTracker(plan, "nothing pending.", ("S1.1", "DONE"), ("S2.1", "TODO"));
 
         var entering = new RunState { PlanName = plan.Name, RunId = "r6ix", CurrentStage = "S1", SessionCounter = 2 };
