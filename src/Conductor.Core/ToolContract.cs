@@ -23,7 +23,7 @@ public static class ToolContract
             ## Conductor tools — use them, they are how this run stays alive
 
             You are running inside Conductor; these verbs are wired into this session (CLI + MCP). Use them
-            instead of hand-rolled bookkeeping. Each exists because its absence already cost real work.
+            instead of hand-rolled bookkeeping.
 
             **Knowledge ledger — `conductor note "<what you learned>"`  (MCP: `conductor_note`)**
             Write what you learn IMMEDIATELY — a root cause, a dead end, a constraint that surprised you. If
@@ -34,8 +34,7 @@ public static class ToolContract
             ANYTHING over ~3 minutes (builds, full test suites, servers) MUST run through `conductor bg`:
                 conductor bg start --purpose tests -- {{ExampleLongCommand(plan)}}
                 conductor bg status · conductor bg logs tests · conductor bg stop <pid>
-            `conductor bg wait tests` blocks until it exits or 9 minutes pass (give the shell tool a 10-minute
-            timeout); on "still running", call it again. Never end your turn to wait.
+            `conductor bg wait tests` waits up to 9 min a call (10-min tool timeout): repeat until it exits; never end your turn to wait.
             A live background child is proof of life to the stall detector; block the foreground instead and
             you look dead — a session was killed at 15 minutes of silence doing perfectly good work.
 
@@ -81,8 +80,7 @@ public static class ToolContract
             **Ask the database — MCP `run_query`, `ledger_list`, `bug_list`, `session_detail`.** Prior sessions,
             gates, costs, bugs and what earlier agents learned are queryable. Query before you guess.
 
-            **Keep your own context small.** Cost is (turns) x (context), and context only grows. Read the
-            SECTION your work names, never re-read what is in context. A SUBAGENT pays for a wide survey of
+            **Keep your own context small.** Read the SECTION your work names, never re-read what is in context. A SUBAGENT pays for a wide survey of
             files you will not edit (keep its conclusion), not for a few reads or checking your own work.
 
             **Evidence or it did not happen.** A checkpoint claimed DONE without a fresh artifact path (a file,
