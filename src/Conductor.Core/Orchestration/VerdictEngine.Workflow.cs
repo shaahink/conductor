@@ -44,6 +44,14 @@ public sealed partial class VerdictEngine
             }
         }
 
+        // Harness audit 2026-12-06 (F4): a workflow with no Verify step (the deliver-gated default) has
+        // no verifier to wait for, and until now only a passing or skipped verify drained a per-session
+        // claim, so it sat pending until the stage closed. Under perSession every session ran the FULL
+        // battery, so a green verdict IS the confirmation; perPhase still confirms at the stage's full
+        // battery (VerdictEngine.Phase).
+        if (gatesGreen && !_ctx.Plan.PerPhaseGates && !workflow.Steps.Any(s => s.Kind == SessionKind.Verify))
+            ConfirmPendingCheckpoints(stage.Id, rec.Number);
+
         if (advance.Next is not { } next)
         {
             _ctx.Log($"workflow '{workflow.Name}' exhausted after step {advance.ExhaustedFromIndex} — stage complete");

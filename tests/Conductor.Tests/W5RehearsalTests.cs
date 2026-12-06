@@ -330,8 +330,9 @@ public sealed class W5RehearsalTests
                 Gates = [new GateConfig { Name = "smoke", Command = "echo ok", Tier = "fast", TimeoutMinutes = 1 }],
                 // Deliver-only by default: what is under test is the scheduling truth, not the QA dial
                 // (W4.4 owns that). `verify: true` puts the classic verify step back for the one test
-                // that needs a verification to still be pending when the plan finishes.
-                Pipeline = verify ? null : new PipelineRules { Qa = new QaRule { Mode = "off" } },
+                // that needs a verification to still be pending when the plan finishes - through the
+                // dial, since the unset fallback stopped being deliver-verify on 2026-12-06.
+                Pipeline = new PipelineRules { Qa = new QaRule { Mode = verify ? "everySession" : "off" } },
                 Progress = new ProgressConfig
                 {
                     Kind = "plan-checkpoints",

@@ -61,6 +61,8 @@ public sealed class W1OneProjectionTests
             Stages = [.. stages],
             Agent = new AgentConfig { Command = "cmd.exe", Args = ["/c", agentScript, "{prompt}"], Provider = "opencode" },
             Gates = [new GateConfig { Name = "smoke", Command = "echo ok", Tier = "fast", TimeoutMinutes = 1 }],
+            // Written against the classic cycle, which stopped being the fallback on 2026-12-06.
+            DefaultWorkflow = "deliver-verify",
         };
         seed.Limits.MaxSessions = maxSessionsCap;
         seed.Report.Commit = false;

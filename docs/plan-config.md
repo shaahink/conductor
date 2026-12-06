@@ -271,7 +271,7 @@ with no `{prompt}`, an unknown `output` kind and a `timeoutMinutes` below 1 all 
 | `agent` | object | Per-stage agent override (merged over plan default). |
 | `preHook` | object | Command run before the first session. Non-zero exit blocks the stage. |
 | `postHook` | object | Command run after confirmation. Best-effort, never blocks. |
-| `workflow` | string | Name of the workflow this stage runs (see `workflows` below). Falls back to `defaultWorkflow`, then to `deliver-verify`. |
+| `workflow` | string | Name of the workflow this stage runs (see `workflows` below). Falls back to `defaultWorkflow`, then to `deliver-gated`. |
 | `overrides` | object | Per-stage workflow overrides. `skipVerification` (bool) is the one field, and it outranks the plan's `verifyEachDelivery` in both directions. A key this object does not declare is refused at load, naming the key that does the job. |
 | `qa` | object | Per-stage QA dial — same shape as `pipeline.qa` (`mode`: `off` · `everySession` · `phaseGate`, plus `verifierThreshold`). Outranks the plan-level dial for this stage only. |
 | `deploys` | string | **New since `v0.5.0`.** The checkpoint id whose confirmation makes this stage's work live, for the room's checkpoint card (`task --done --tell`). Unset, a stage is live when its last checkpoint is confirmed; either way the live count is the confirmed checkpoints of every live stage. |
@@ -302,10 +302,10 @@ is data: braces in it are passed through verbatim and can never fail a run.
 | Field | Type | Description |
 |---|---|---|
 | `workflows` | object | Workflow definitions keyed by the name a stage refers to. Each is `{ "name", "repeat", "steps" }`. |
-| `defaultWorkflow` | string | The workflow used by stages that name none. Unset = the built-in `deliver-verify`. |
+| `defaultWorkflow` | string | The workflow used by stages that name none. Unset = the built-in `deliver-gated`. |
 
 Named workflows keyed by name; a stage picks one with `workflow`, the plan with `defaultWorkflow`.
-Built-ins: `deliver-verify` (default), `big-dev-then-big-audit`, `docs-only`, `spike`. Each step is
+Built-ins: `deliver-gated` (default: deliver, then fix only when the gates are red), `deliver-verify` (adds a Verify session after every delivery; the default until 2026-12-06), `big-dev-then-big-audit`, `docs-only`, `spike`. Each step is
 `{ "id", "kind", "deliver", "runIf", "skipIf" }`, where `kind` ∈ `Deliver` · `Verify` · `Audit` · `Fix`.
 
 `runIf` / `skipIf` speak one small vocabulary, **case-sensitive**:

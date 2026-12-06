@@ -40,14 +40,16 @@ stops there; that is a finding worth more than the checkpoint.
 Two thirds of this project's bill is the prompt prefix being re-sent every turn, so **what you carry
 matters more than what you say**. Keep the main context small:
 
-- **Delegate wide searches and file surveys to a subagent** and keep only its conclusion. A directory
-  sweep or a "where is this referenced" question does not belong in the main context.
+- **Hand a wide, independent survey to one subagent** (many files you will not edit) and keep only its
+  conclusion. A few reads, one search, or checking your own work you do yourself: there a subagent
+  re-reads what you already know and costs more than it saves.
 - Read the section of the spec your stage names, not the whole document; read the files you will change,
   not their neighbours.
 - Long commands (full test suite, golden regeneration, a rig that waits) run under `conductor bg` — a
   silent foreground command reads as a stall and gets you killed.
-- **A wait happens inside a tool call** — a status loop with a sub-timeout that prints a line per minute —
-  never by ending your turn. In `claude -p` the end of the turn is the end of the process: a session that
+- **A wait happens inside a tool call** — `conductor bg wait <purpose>`, called again while it says "still
+  running" (if `conductor bg` on PATH does not list `wait`, a status loop with a sub-timeout that prints a
+  line per minute) — never by ending your turn. In `claude -p` the end of the turn is the end of the process: a session that
   armed a battery and "waited for the verdict" lost the battery and its handoff. Write the handoff BEFORE
   you start anything long.
 

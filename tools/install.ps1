@@ -56,6 +56,24 @@ param(
     [switch]$NoCourierStart
 )
 $ErrorActionPreference = "Stop"
+
+# Harness audit 2026-12-06 (F5): a session conductor spawned carries CONDUCTOR_PID. Installing over
+# the published engine from inside one swaps the binary that is driving the run, so refuse here
+# instead of trusting the prompt's trap list. A scratch rig stays allowed: a non-default -InstallDir
+# with -SkipShim, and for -CourierOnly a non-default -CourierTaskName as well.
+if ($env:CONDUCTOR_PID) {
+    $defaultInstall = [System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA "Programs\conductor")).TrimEnd('\')
+    $requested = [System.IO.Path]::GetFullPath($InstallDir).TrimEnd('\')
+    $scratch = $SkipShim -and ($requested -ne $defaultInstall)
+    if ($CourierOnly -and ($CourierTaskName -eq "Conductor Courier")) { $scratch = $false }
+    if (-not $scratch) {
+        Write-Error ("install.ps1 refuses to run inside a conductor session (CONDUCTOR_PID=" + $env:CONDUCTOR_PID + "). " +
+            "The owner reinstalls between plans. For a rig, pass -SkipShim and a scratch -InstallDir " +
+            "(and a scratch -CourierTaskName with -CourierOnly).")
+        exit 1
+    }
+}
+
 $repo = Split-Path -Parent $PSScriptRoot   # tools/ -> repo root
 
 # DV4.2 / findings 6.4, PK1.2 / D1: where the live courier runs from decides whether an install has

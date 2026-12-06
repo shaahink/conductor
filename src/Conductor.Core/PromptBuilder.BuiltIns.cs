@@ -34,10 +34,9 @@ public sealed partial class PromptBuilder
             Work in: {repo}
             {readOrder}
             Do, in order:
-            1. ORIENT, THEN SAY WHAT YOU ARE TAKING. Pre-session ritual exactly as `{planDoc}` prescribes: read `{tracker}` (handoff block + stated read order), your stage section, and the docs it cites. Run the gate battery — under `conductor bg` if it takes over ~3 minutes, since a silent foreground reads as a stall and gets you killed. Never build on red — fix or record first.{batteryCollapseNote} Then, BEFORE your first edit, `conductor task --in-progress <id>`: that is what makes the board show work in flight instead of a wall of TODO.
-            2. QA THE PREVIOUS SESSION — audit its tracker claims against fresh artifacts; re-run things, do not trust claims. Fix real findings before new work and note the QA verdict in your handoff.
-            3. DELIVER the next incomplete checkpoint(s) of stage {stage} only. One checkpoint landed with proof beats three claimed. Do not start other stages' work.
-            4. CLAIM, THEN HAND OFF. Re-run the gate battery plus your stage's truth gates; produce fresh evidence artifacts. Then `conductor task --done <id> --evidence <path>` per delivered checkpoint — BEFORE you write the handoff, so a session that runs out of room still lands the claim. That command IS the claim; the tracker's checkpoint rows are generated from the database, so DONE written in prose moves nothing. Only then overwrite the `{tracker}` handoff block for the next session, commit per checkpoint using the plan's commit convention, and push.
+            1. ORIENT, THEN SAY WHAT YOU ARE TAKING. Read `{tracker}` (handoff block + stated read order), your stage section in `{planDoc}`, and the docs it cites. Conductor already ran the gate battery on the previous session: do not re-run it or audit that session. If the handoff says something is red, start there.{batteryCollapseNote} Then, BEFORE your first edit, `conductor task --in-progress <id>`: that is what makes the board show work in flight instead of a wall of TODO.
+            2. DELIVER the next incomplete checkpoint(s) of stage {stage} only. One checkpoint landed with proof beats three claimed. Do not start other stages' work. Run the narrowest tests that exercise your change — over ~3 minutes, under `conductor bg`: a silent foreground reads as a stall.
+            3. CLAIM, THEN HAND OFF. Produce fresh evidence artifacts; Conductor re-runs the battery after you exit and its verdict counts. Then `conductor task --done <id> --evidence <path>` per delivered checkpoint — BEFORE you write the handoff, so a session that runs out of room still lands the claim. That command IS the claim; the tracker's checkpoint rows are generated from the database, so DONE written in prose moves nothing. Only then overwrite the `{tracker}` handoff block for the next session, commit per checkpoint using the plan's commit convention, and push.
 
             {tools}
 
@@ -65,10 +64,10 @@ public sealed partial class PromptBuilder
             1. Read `{tracker}` handoff + your stage section in `{planDoc}` first. Check `ledger_list` — the failing session may already have recorded why. Then, BEFORE your first edit, `conductor task --in-progress <id>` for the checkpoint you are repairing — if the board refuses it as already DONE, leave it claimed and re-claim with fresh evidence at the end; never `--todo` a real delivery.
             2. Reproduce each failure above and fix root causes. Never weaken gates, goldens, or truth files to pass — ratchet-only policy.
                A gate failure naming a file `locked by: conductor (PID)` is almost always THIS run holding its own binary — that pid is in `CONDUCTOR_PID`, named in the tools block below, not a stale orphan. A fix session read that line, inferred an orphan, ran `Stop-Process` on it, and killed the conductor supervising it. Retry the gate, or say what is locked in the handoff; do not kill it.
-            3. Re-run the full gate battery until green, under `conductor bg` not the foreground: minutes of silence read as a stall and get you killed mid-repair.
+            3. After each fix, re-run the narrowest command that showed the failure, under `conductor bg` if it takes minutes (silence reads as a stall). Do not loop the whole battery: Conductor re-runs it after you exit.
             4. Correct the record via `conductor task` — downgrade an over-claimed checkpoint rather than leave a false DONE, and claim what you made true with `conductor task --done <id> --evidence <path>`, BEFORE you write the handoff: the command is the claim, prose is not.
             5. Commit (plan's convention), push, overwrite the tracker handoff block — free of curly braces, which the engine reads as unresolved placeholders and parks on.
-            Only if gates are green and time allows, continue stage {stage}'s next checkpoint per the normal ritual.
+            Only if your reproductions are green and time allows, continue stage {stage}'s next checkpoint per the normal ritual.
 
             {tools}
 
@@ -190,21 +189,21 @@ public sealed partial class PromptBuilder
             Session #{prevSession} has just delivered work. Your job is to INDEPENDENTLY verify that the work matches its claims.
 
             Do, in order:
-            1. Read `{tracker}` (handoff block + checkpoint rows) and the stage's design doc in `{planDoc}`.
+            1. Read `{tracker}` (handoff block + checkpoint rows) and, in `{planDoc}`, the acceptance for each checkpoint session #{prevSession} claimed.
             2. Inspect the actual changes: `git diff {diffBase}..HEAD` and the files touched.
-            3. Re-run the gate battery yourself — do not trust the previous session's gate results. Run `dotnet build` and `dotnet test` independently.
-            4. Check every claim in the handoff against reality: do the commits exist? do the files mentioned actually exist? do the tests actually pass? are code changes genuinely correct?
-            5. Look for bugs, race conditions, resource leaks, async anti-patterns, analyzer violations.
+            3. Conductor ran the gate battery after session #{prevSession} exited; do not re-run it. Run a narrower command only where a claim needs evidence the battery does not produce.
+            4. For each claimed checkpoint: does its evidence path exist in the commit, does the diff deliver what its acceptance says, and is any part claimed wider than it was delivered?
+            5. Note any other defect you see (a bug, a leak, a shallow test) as a finding with its severity. It becomes a follow-up; it does not lower the score.
 
             Then produce your verdict as a SINGLE JSON object (no prose before or after):
 
             {"score":0-100,"findings":["finding 1","finding 2"],"verdict":"PASS|WARN|FAIL"}
 
-            Scoring guide:
-            - 90-100: Excellent — all claims verified, gates green, code is correct and well-structured, no issues found.
-            - 80-89: Good — claims mostly verified, gates green, minor or cosmetic issues only.
-            - 60-79: Needs work — gates green but claims don't fully match reality, or found real bugs.
-            - 0-59: Failed — gates red, or claims are false, or serious bugs present.
+            Scoring guide — score how far the claims meet their acceptance:
+            - 90-100: every claimed checkpoint meets its acceptance, with evidence.
+            - 80-89: acceptance met; only minor gaps in evidence or wording.
+            - 60-79: at least one claim does not fully meet its acceptance.
+            - 0-59: a claim is false, or its evidence is missing.
 
             Your score determines the next step: ≥{verifierThreshold} means the checkpoint is DONE and findings become follow-ups. Below that, your findings become the retry prompt — so write them as instructions, not complaints.
 

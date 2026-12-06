@@ -10,6 +10,9 @@ namespace Conductor.Planning;
 /// </summary>
 public sealed class WorkflowEngine : IWorkflowResolver
 {
+    /// <summary>The built-in a plan gets when neither the stage nor the plan names a workflow.</summary>
+    public const string DefaultWorkflowName = "deliver-gated";
+
     private readonly Dictionary<string, WorkflowDefinition> _builtIns;
 
     public WorkflowEngine()
@@ -23,11 +26,32 @@ public sealed class WorkflowEngine : IWorkflowResolver
     {
         var dict = new Dictionary<string, WorkflowDefinition>(StringComparer.OrdinalIgnoreCase);
 
-        // deliver-verify: classic cycle (default). Deliver → Verify → (if fail) Fix → loop.
+        // deliver-gated: the default. Deliver; the deterministic gate battery decides; fix only when red.
+        // The shape every plan since Charkh defined for itself. A per-delivery Verify session is opt-in
+        // through "deliver-verify" (harness audit 2026-12-06, F4).
+        dict["deliver-gated"] = new WorkflowDefinition
+        {
+            Name = "deliver-gated",
+            Description = "Deliver until the stage's checkpoints are confirmed by the gates; fix only when gates are red. The default.",
+            Repeat = true,
+            Steps =
+            [
+                new WorkflowStep { Id = "deliver", Kind = SessionKind.Deliver, Deliver = true },
+                new WorkflowStep
+                {
+                    Id = "fix-if-red",
+                    Kind = SessionKind.Fix,
+                    Deliver = true,
+                    RunIf = "!gatesGreen",
+                },
+            ],
+        };
+
+        // deliver-verify: Deliver → Verify → (if fail) Fix → loop. The default until 2026-12-06.
         dict["deliver-verify"] = new WorkflowDefinition
         {
             Name = "deliver-verify",
-            Description = "Deliver, verify independently, fix if needed. The default for most stages.",
+            Description = "Deliver, verify independently with a second session, fix if needed.",
             Repeat = true,
             Steps =
             [
@@ -101,19 +125,19 @@ public sealed class WorkflowEngine : IWorkflowResolver
     // ── public API (IWorkflowResolver) ──
 
     /// <summary>Resolve the effective workflow: the stage-level name wins, then the plan default,
-    /// then the built-in "deliver-verify". Agnostic since P0 — takes the names + custom definitions,
+    /// then the built-in "deliver-gated". Agnostic since P0 — takes the names + custom definitions,
     /// not the engine's PlanConfig (the engine has a thin Resolve(plan, stage) extension).</summary>
     public WorkflowDefinition Resolve(string? stageWorkflow, string? defaultWorkflow,
         IReadOnlyDictionary<string, WorkflowDefinition>? customWorkflows)
     {
-        var name = stageWorkflow ?? defaultWorkflow ?? "deliver-verify";
+        var name = stageWorkflow ?? defaultWorkflow ?? DefaultWorkflowName;
         if (_builtIns.TryGetValue(name, out var builtIn))
             return builtIn;
 
         if (customWorkflows != null && customWorkflows.TryGetValue(name, out var customDef))
             return customDef;
 
-        return _builtIns["deliver-verify"];
+        return _builtIns[DefaultWorkflowName];
     }
 
     /// <summary>Determine the next step to execute given the current step index

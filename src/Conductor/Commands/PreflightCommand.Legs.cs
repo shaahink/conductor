@@ -29,7 +29,7 @@ public sealed partial class PreflightCommand
     /// either of them — a pinned <c>agent.model</c> that never reaches the CLI because the argv
     /// template carries no <c>{model}</c> (doctor's <c>model</c> check, reported here rather than
     /// twice), and a <c>workflow</c> name that resolves to nothing: <see cref="WorkflowEngine"/>
-    /// falls back to <c>deliver-verify</c> for a name it does not know, silently, so a typo'd
+    /// falls back to <c>deliver-gated</c> for a name it does not know, silently, so a typo'd
     /// workflow runs a different lifecycle than the plan says while journey prints the fallback's
     /// chain as if it were the author's.</summary>
     internal static Leg JourneyLeg(PlanConfig plan, IReadOnlyList<DoctorCommand.Check> checks)
@@ -45,7 +45,7 @@ public sealed partial class PreflightCommand
         {
             if (UnresolvedWorkflowName(plan, stage, resolver, qa) is { Length: > 0 } wanted)
                 unresolved.Add($"stage '{stage.Id}' declares workflow '{wanted}', which is neither built in nor " +
-                               "declared in plan.workflows — it silently runs deliver-verify instead");
+                               $"declared in plan.workflows — it silently runs {WorkflowEngine.DefaultWorkflowName} instead");
         }
 
         var models = plan.Stages.Select(s => plan.ResolveAgent(s).Model)

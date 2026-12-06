@@ -193,8 +193,9 @@ public sealed class KS7_5ContextEconomicsTests : IDisposable
     public void ToolContractTeachesSearchDelegation()
     {
         var block = ToolContract.Render(new PlanConfig { Name = "p", Repo = _tmpDir });
-        Assert.Contains("delegate the wide reads", block, StringComparison.Ordinal);
-        Assert.Contains("SUBAGENT", block, StringComparison.Ordinal);
+        // Harness audit 2026-12-06 (F7): when a subagent pays, not a standing order to delegate.
+        Assert.Contains("A SUBAGENT pays for a wide survey", block, StringComparison.Ordinal);
+        Assert.Contains("not for a few reads or checking your own work", block, StringComparison.Ordinal);
         // It reaches every working-session template through {tools}; the ones that skip it are the
         // advisor (a JSON decider) and chat.
         foreach (var name in new[] { "session.md", "fix.md", "resume.md", "verify.md", "audit.md" })

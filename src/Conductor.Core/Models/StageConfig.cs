@@ -33,7 +33,7 @@ public sealed class StageConfig
     /// exit is logged but never blocks completion.</summary>
     public HookConfig? PostHook { get; set; }
     /// <summary>Named workflow to use for this stage (e.g. "deliver-verify", "spike", "docs-only").
-    /// Overrides the plan's DefaultWorkflow. Falls back to "deliver-verify" when both are unset (M3.1).</summary>
+    /// Overrides the plan's DefaultWorkflow. Falls back to "deliver-gated" when both are unset (M3.1).</summary>
     public string? Workflow { get; set; }
     /// <summary>Per-stage overrides — drop QA, change model, skip gates/commit for one stage
     /// without altering the shared workflow definition (M3.2).</summary>

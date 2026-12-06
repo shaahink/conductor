@@ -7,7 +7,7 @@ namespace Conductor.Commands;
 
 /// <summary>
 /// F2.3: Background process management — sanctioned primitive for agents to run commands
-/// that take >3 min. Agents call <c>conductor bg start|status|logs|stop</c> via CLI or MCP
+/// that take >3 min. Agents call <c>conductor bg start|status|logs|wait|stop</c> via CLI or MCP
 /// to spawn, monitor, and kill long-running child processes without blocking the session.
 /// Every bg process is tracked in the run.db pids table and its stdout/stderr are captured
 /// to a log file under <c>.conductor/bg-logs/</c>.
@@ -17,11 +17,11 @@ public sealed class BgCommand : Command<BgCommand.Settings>
     public sealed class Settings : PlanSettings
     {
         [CommandArgument(0, "[VERB]")]
-        [Description("Sub-command: start, status, logs, stop. Omit to show help.")]
+        [Description("Sub-command: start, status, logs, wait, stop. Omit to show help.")]
         public string Verb { get; init; } = "";
 
         [CommandArgument(1, "[PID_OR_PURPOSE]")]
-        [Description("PID (number) or purpose label (for logs/stop sub-commands).")]
+        [Description("PID (number) or purpose label (for logs/wait/stop sub-commands).")]
         public string? PidOrPurpose { get; init; }
 
         [CommandOption("--purpose <LABEL>")]
@@ -35,6 +35,11 @@ public sealed class BgCommand : Command<BgCommand.Settings>
         [CommandOption("-t|--tail <N>")]
         [Description("Number of lines to tail from the log (logs only, default 30).")]
         public int Tail { get; init; } = 30;
+
+        [CommandOption("--timeout-minutes <N>")]
+        [Description("wait only: how long one call blocks before it reports 'still running' (1-9, default 9).")]
+        [DefaultValue(9)]
+        public int TimeoutMinutes { get; init; } = 9;
     }
 
     public override int Execute(CommandContext context, Settings settings)
@@ -49,6 +54,7 @@ public sealed class BgCommand : Command<BgCommand.Settings>
                 "start" => BgStartHandler.ExecuteStart(settings, remaining),
                 "status" => BgStatusHandler.ExecuteStatus(settings),
                 "logs" => BgLogsHandler.ExecuteLogs(settings),
+                "wait" => BgWaitHandler.ExecuteWait(settings),
                 "stop" => BgStopHandler.ExecuteStop(settings),
                 _ => PrintBgHelp(),
             };
@@ -69,6 +75,8 @@ public sealed class BgCommand : Command<BgCommand.Settings>
         AnsiConsole.MarkupLine("  [bold]status[/] [grey]List all tracked background processes and their liveness[/]");
         AnsiConsole.MarkupLine("  [bold]logs[/]   [grey]Tail the stdout/stderr log of a background process[/]");
         AnsiConsole.MarkupLine("         [grey]Usage: conductor bg logs <pid> [[-t|--tail <N>]][/]");
+        AnsiConsole.MarkupLine("  [bold]wait[/]   [grey]Block until a background process exits (up to 9 minutes a call; exit 2 = still running)[/]");
+        AnsiConsole.MarkupLine("         [grey]Usage: conductor bg wait <pid|purpose> [[--timeout-minutes <N>]][/]");
         AnsiConsole.MarkupLine("  [bold]stop[/]   [grey]Kill a background process by PID[/]");
         AnsiConsole.MarkupLine("         [grey]Usage: conductor bg stop <pid>[/]");
         return 0;

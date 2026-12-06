@@ -103,15 +103,32 @@ public class SF6_1TemplateLessonsTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void TheGateBatteryStepItselfNamesConductorBg(bool fixSession)
+    public void TheStepThatRunsTestsItselfNamesConductorBg(bool fixSession)
     {
+        // Since the harness audit (2026-12-06) no step re-runs the whole battery - Conductor runs it
+        // after the session exits - so the step that runs the session's OWN tests carries the rule.
         var p = fixSession ? Fix() : Deliver();
 
         // Everything above the tools block is the template's own step list.
         var steps = p[..p.IndexOf("## Conductor tools", StringComparison.Ordinal)];
-        var batteryStep = steps.Split('\n').FirstOrDefault(l => l.Contains("gate battery", StringComparison.Ordinal) && l.Contains("conductor bg", StringComparison.Ordinal));
-        Assert.True(batteryStep is not null, "the step that runs the gate battery does not mention conductor bg");
-        Assert.Contains("stall", batteryStep!, StringComparison.OrdinalIgnoreCase);
+        var runStep = steps.Split('\n').FirstOrDefault(l => l.Contains("narrowest", StringComparison.Ordinal) && l.Contains("conductor bg", StringComparison.Ordinal));
+        Assert.True(runStep is not null, "the step that runs the session's own tests does not mention conductor bg");
+        Assert.Contains("stall", runStep!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Harness audit 2026-12-06 (F2): the battery runs after every session regardless, so a
+    /// template that also orders the agent to re-run it, or to QA the previous session, pays for the
+    /// same check twice.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NoStepOrdersTheWholeBatteryRerunOrAQaOfThePreviousSession(bool fixSession)
+    {
+        var p = fixSession ? Fix() : Deliver();
+        var steps = p[..p.IndexOf("## Conductor tools", StringComparison.Ordinal)];
+        Assert.DoesNotContain("Re-run the full gate battery", steps, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("QA THE PREVIOUS SESSION", steps, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Run the gate battery", steps, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>SC3.3's landmine, restated where sessions write prose: a literal brace in a handoff comes
